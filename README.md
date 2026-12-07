@@ -63,6 +63,8 @@ thumbnail configurations change; this bundle adds the purge clients that send th
 
 - [Configuration and providers](docs/01-configuration.md) – `cors_cdn` configuration reference, setup per provider,
   stacked CDNs, the `Cache-Tag` rewrite and tag-to-path mapping.
+- [Running the tests](docs/running-the-tests.md) – the Behat suites on CoreShop's testing kit, how to install and run
+  them locally and in CI.
 
 ## Development
 
