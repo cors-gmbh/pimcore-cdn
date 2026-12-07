@@ -1,0 +1,50 @@
+# Services of the test app (test environment only): the network of the purge clients, the scenario configuration of
+# the bundle with the two decorators that hand over to it, and the recorder of the log.
+services:
+    _defaults:
+        public: true
+
+    # Test environment only: the Behat workflow of CI runs coreshop:install, see the class.
+    CORS\Bundle\CdnBundle\Tests\Behat\Command\CoreShopInstallPlaceholderCommand:
+        public: false
+        tags:
+            - { name: console.command }
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Http\CdnHttpFake: ~
+
+    # Handed to the purge clients by FakeCdnHttpPass
+    cdn_behat.http_client:
+        class: GuzzleHttp\ClientInterface
+        factory: ['@CORS\Bundle\CdnBundle\Tests\Behat\Http\CdnHttpFake', 'client']
+
+    cdn_behat.aws_http_handler:
+        class: Aws\Handler\Guzzle\GuzzleHandler
+        arguments: ['@cdn_behat.http_client']
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Logging\LogRecorder: ~
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioEnvironment:
+        arguments: ['@kernel']
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioCdnConfiguration:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Http\CdnHttpFake'
+            - '@logger'
+            - '@Pimcore\Cdn\AssetWebPath'
+            - '@service_container'
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioPurgeClientRegistry:
+        decorates: Pimcore\Cdn\CdnPurgeClientRegistry
+        arguments:
+            - '@.inner'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioCdnConfiguration'
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioCacheTagHeaderRewriteListener:
+        decorates: CORS\Bundle\CdnBundle\EventListener\CacheTagHeaderRewriteListener
+        arguments:
+            - '@.inner'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioCdnConfiguration'
+
+    # The page of config/routes/test/cdn_behat.yaml
+    CORS\Bundle\CdnBundle\Tests\Behat\Controller\ResponseController:
+        tags: [controller.service_arguments]

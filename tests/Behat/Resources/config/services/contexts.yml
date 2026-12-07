@@ -1,0 +1,98 @@
+services:
+    _defaults:
+        public: true
+
+    # Services
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\PurgeQueueWorker:
+        arguments:
+            - '@kernel'
+            - '@doctrine.dbal.default_connection'
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioFiles:
+        arguments:
+            - '%kernel.cache_dir%'
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\GoogleServiceAccount:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioFiles'
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Service\ValuePlaceholders: ~
+
+    # Hooks
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Hook\CdnContext:
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Http\CdnHttpFake'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioEnvironment'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\PurgeQueueWorker'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioFiles'
+        tags:
+            - { name: fob.context_service }
+
+    # Setup
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Setup\CdnContext:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioEnvironment'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioCdnConfiguration'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioFiles'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Http\CdnHttpFake'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\GoogleServiceAccount'
+        tags:
+            - { name: fob.context_service }
+
+    # Domain
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\PurgeContext:
+        arguments:
+            # A locator: creating the purge client and the bus reads CDN_PROVIDER, which the scenario sets first.
+            - !service_locator
+                purge_client: '@Pimcore\Cdn\PurgeClientInterface'
+                bus: '@messenger.bus.pimcore-core'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\PurgeQueueWorker'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ValuePlaceholders'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\CdnRequestContext:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Http\CdnHttpFake'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ValuePlaceholders'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\GoogleServiceAccount'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\LogContext:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Logging\LogRecorder'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ValuePlaceholders'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Setup\ElementContext:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ValuePlaceholders'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioFiles'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\ResponseContext:
+        arguments:
+            - '@kernel'
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ValuePlaceholders'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\ThumbnailUrlContext:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ValuePlaceholders'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\ConfigurationContext:
+        arguments:
+            - '@CORS\Bundle\CdnBundle\Tests\Behat\Service\ScenarioCdnConfiguration'
+        tags:
+            - { name: fob.context_service }

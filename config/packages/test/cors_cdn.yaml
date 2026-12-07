@@ -1,0 +1,67 @@
+# Repo-specific configuration of the Behat test app (features/, tests/Behat) on the CoreShop testing kit. Lives next
+# to the synced config.yaml so that the synced file stays byte-identical to its template; sorts after it, so its
+# parameters win. Services that replace the network of the purge clients are registered in
+# tests/Behat/Resources/config/services.yml and wired by tests/Behat/DependencyInjection/FakeCdnHttpPass.php
+# (Kernel::build(), test environment only).
+# The bundle itself is not configured here: the test app runs on its defaults, every credential comes from an
+# environment variable the scenario sets. Scenarios that need another `cors_cdn` configuration build it themselves
+# (tests/Behat/Service/ScenarioCdnConfiguration.php).
+# Docs: docs/running-the-tests.md
+imports:
+    # Isolation of the parallel lanes (no effect without the lane variables, e.g. in CI)
+    - { resource: ../../../vendor/coreshop/core-shop/src/CoreShop/Bundle/TestBundle/Resources/config/app/lanes.php }
+    - { resource: ../../../tests/Behat/Resources/config/services.yml }
+
+parameters:
+    # The synced test/config.yaml pins pimcore.encryption.secret to a dummy key; Pimcore validates the
+    # product key against this parameter, so the registered secret must win (files load alphabetically).
+    pimcore.encryption.secret: '%env(PIMCORE_ENCRYPTION_SECRET)%'
+
+# Fallback for runs that export no PIMCORE_OPENSEARCH_DSN — the DSN itself
+# cannot be set here, the Generic Data Index bundle re-declares it from the
+# environment in its prepend() and that wins over app config.
+pimcore_open_search_client:
+    clients:
+        default:
+            hosts: ['http://127.0.0.1:9200']
+
+framework:
+    session:
+        handler_id: ~
+        storage_factory_id: session.storage.factory.mock_file
+        name: MOCKSESSID
+        gc_probability: null
+    cache:
+        app: cache.adapter.filesystem
+    messenger:
+        transports:
+            # Pimcore's purge queue stays a doctrine queue: the scenarios consume it with messenger:consume inside the
+            # Behat process (tests/Behat/Service/PurgeQueueWorker.php), so failed purges are retried and end in
+            # pimcore_cdn_purge_failed as with a worker. Only the delay between the retries is dropped (Pimcore: 2 s,
+            # doubled up to 60 s); the number of retries stays Pimcore's.
+            pimcore_cdn_purge:
+                retry_strategy:
+                    delay: 0
+
+monolog:
+    handlers:
+        # Keeps the log records of a scenario for its assertions (tests/Behat/Logging/LogRecorder.php)
+        cdn_behat:
+            type: service
+            id: CORS\Bundle\CdnBundle\Tests\Behat\Logging\LogRecorder
+            priority: 100
+
+# The kit's web servers run without the debug kernel: Pimcore's full page cache would serve cached pages to other
+# sessions.
+pimcore:
+    full_page_cache:
+        enabled: false
+    # Thumbnail configurations of a scenario are stored in the database (settings store): written as Symfony config
+    # (Pimcore's default) they would be read only from the next container build on.
+    config_location:
+        image_thumbnails:
+            write_target:
+                type: settings-store
+        video_thumbnails:
+            write_target:
+                type: settings-store
