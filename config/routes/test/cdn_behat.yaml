@@ -1,0 +1,6 @@
+# Test environment only: a page that answers with the cache headers the scenario asks for
+# (tests/Behat/Controller/ResponseController.php). Docs: docs/running-the-tests.md
+cdn_behat_response:
+    path: /cdn-behat/response
+    controller: CORS\Bundle\CdnBundle\Tests\Behat\Controller\ResponseController
+    methods: [GET, POST]

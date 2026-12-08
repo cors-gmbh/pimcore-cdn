@@ -1,0 +1,74 @@
+# Domain suites (profile `default`, features/domain): no browser, no web server. The bundle has no Studio part and
+# renders no pages; responses (the Cache-Tag header) are requested through the HTTP kernel of the test app inside the
+# Behat process. The CDN APIs are a fake network (tests/Behat/Http/CdnHttpFake.php).
+default:
+    suites:
+        domain_cdn_purge_triggers:
+            contexts: &domain_contexts
+                # Before the kit's hooks, see the class
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Hook\CdnContext
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - CoreShop\Bundle\TestBundle\Context\Hook\PimcoreDaoContext
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - CoreShop\Bundle\TestBundle\Context\Transform\DocumentContext
+                - CoreShop\Bundle\TestBundle\Context\Transform\ClassContext
+
+                - CoreShop\Bundle\TestBundle\Context\Setup\DocumentContext
+                - CoreShop\Bundle\TestBundle\Context\Setup\ClassContext
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Setup\CdnContext
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Setup\ElementContext
+
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\PurgeContext
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\CdnRequestContext
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\LogContext
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\ResponseContext
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\ThumbnailUrlContext
+                - CORS\Bundle\CdnBundle\Tests\Behat\Context\Domain\ConfigurationContext
+            filters:
+                tags: "@domain&&@cdn_purge_triggers"
+
+        domain_cdn_cloudflare:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_cloudflare"
+
+        domain_cdn_google:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_google"
+
+        domain_cdn_aws:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_aws"
+
+        domain_cdn_azure:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_azure"
+
+        domain_cdn_chain:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_chain"
+
+        domain_cdn_tag_mapping:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_tag_mapping"
+
+        domain_cdn_cache_tag_header:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_cache_tag_header"
+
+        domain_cdn_image_transform:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_image_transform"
+
+        domain_cdn_configuration:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@cdn_configuration"
